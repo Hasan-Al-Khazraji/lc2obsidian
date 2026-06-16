@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --violet: #7c5cff;
+    --violet-deep: #5b3ad6;
+    --ink: #1b1b22;
+    --panel: #24242e;
+    --line: #36364a;
+    --text: #e9e9f0;
+    --muted: #9a9ab0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 320px;
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font: 13px/1.45 system-ui, -apple-system, sans-serif;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px 12px;
+    background: linear-gradient(135deg, var(--violet), var(--violet-deep));
+  }
+  header svg { flex: none; }
+  header h1 { font-size: 14px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  header p  { margin: 2px 0 0; font-size: 11px; opacity: .85; }
+
+  .body { padding: 16px 18px 18px; }
+
+  /* ---- main view ---- */
+  #view-main .body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prefix-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .prefix-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    flex: none;
+  }
+  .prefix-btn {
+    flex: 1;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 0;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1;
+  }
+  .prefix-btn.none { font-size: 12px; color: var(--muted); }
+  .prefix-btn.selected {
+    border-color: var(--violet);
+    background: rgba(124,92,255,.15);
+  }
+  button.primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--violet), var(--violet-deep));
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px;
+    font: 600 14px system-ui, sans-serif;
+    cursor: pointer;
+    letter-spacing: .2px;
+  }
+  button.primary:active { transform: scale(.99); }
+  button.primary:disabled { opacity: .55; cursor: default; }
+  button.secondary {
+    width: 100%;
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px;
+    font: 500 13px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button.secondary:active { transform: scale(.99); }
+  .status { text-align: center; font-size: 11px; color: var(--muted); min-height: 14px; }
+  .status.ok  { color: #6ee7a8; }
+  .status.err { color: #f87171; }
+
+  /* ---- settings view ---- */
+  #view-settings { display: none; }
+  #view-settings.active { display: block; }
+  #view-main.hidden { display: none; }
+
+  label { display: block; font-size: 11px; color: var(--muted); margin: 0 0 5px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .field { margin-bottom: 14px; }
+  input[type=text], input[type=number] {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 9px 11px;
+    font: inherit;
+  }
+  input:focus { outline: none; border-color: var(--violet); }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .check input { width: 15px; height: 15px; accent-color: var(--violet); }
+  .check label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--text); font-weight: 500; }
+  .save-row { display: flex; gap: 8px; }
+  .save-row button.secondary { flex: 0 0 auto; width: auto; padding: 10px 14px; }
+  .save-row button.primary { flex: 1; }
+  .settings-status { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; min-height: 14px; }
+  .settings-status.ok { color: #6ee7a8; }
+</style>
+</head>
+<body>
+
+  <!-- ====== MAIN VIEW ====== -->
+  <div id="view-main">
+    <header>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2 L20 9 L15 22 L9 22 L4 9 Z" fill="#fff" opacity=".95"/>
+        <path d="M12 2 L20 9 L12 12 Z" fill="#000" opacity=".12"/>
+      </svg>
+      <div>
+        <h1>LeetCode → Obsidian</h1>
+        <p>Send current problem to your vault</p>
+      </div>
+    </header>
+    <div class="body">
+      <div class="prefix-row">
+        <span class="prefix-label">Tag</span>
+        <button class="prefix-btn none selected" data-prefix="">none</button>
+        <button class="prefix-btn" data-prefix="⭐">⭐</button>
+        <button class="prefix-btn" data-prefix="🔍">🔍</button>
+      </div>
+      <button class="primary" id="send">→ Obsidian</button>
+      <button class="secondary" id="go-settings">Settings</button>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <!-- ====== SETTINGS VIEW ====== -->
+  <div id="view-settings">
+    <header>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2 L20 9 L15 22 L9 22 L4 9 Z" fill="#fff" opacity=".95"/>
+        <path d="M12 2 L20 9 L12 12 Z" fill="#000" opacity=".12"/>
+      </svg>
+      <div>
+        <h1>LeetCode → Obsidian</h1>
+        <p>Settings</p>
+      </div>
+    </header>
+    <div class="body">
+      <div class="field">
+        <label for="vault">Vault name</label>
+        <input type="text" id="vault" placeholder="e.g. MyVault (blank = last used)" />
+        <div class="hint">The exact name of your Obsidian vault folder.</div>
+      </div>
+
+      <div class="field">
+        <label for="folder">Folder (optional)</label>
+        <input type="text" id="folder" placeholder="e.g. LeetCode" />
+        <div class="hint">Where notes land. Blank = your "new note" default location.</div>
+      </div>
+
+      <div class="field">
+        <label for="nextEntry">Next entry number</label>
+        <input type="number" id="nextEntry" min="1" step="1" />
+        <div class="hint">Used in the title, then bumped up by one automatically.</div>
+      </div>
+
+      <div class="check">
+        <input type="checkbox" id="alsoCopy" />
+        <label for="alsoCopy">Also copy the note to clipboard</label>
+      </div>
+
+      <div class="save-row">
+        <button class="secondary" id="back">← Back</button>
+        <button class="primary" id="save">Save</button>
+      </div>
+      <div class="settings-status" id="settings-status"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
